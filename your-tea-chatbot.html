@@ -1,0 +1,634 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Your Tea | Menu dan Tanya Jawab</title>
+<script>
+/* Menampilkan error JavaScript di layar supaya mudah dicari penyebabnya */
+window.addEventListener("error", function (e) {
+  var b = document.createElement("div");
+  b.style.cssText = "position:fixed;left:0;right:0;bottom:0;background:#8B1E1E;color:#fff;padding:10px 14px;font:14px sans-serif;z-index:99";
+  b.textContent = "Terjadi error pada kode: " + e.message;
+  (document.body || document.documentElement).appendChild(b);
+});
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&family=Instrument+Serif&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#E3ECE5; --paper:#F8FAF4; --pine:#143A2E; --leaf:#2F6B4F;
+    --matcha:#A9C451; --amber:#B8740F; --amber-bg:#F6E8CB;
+    --ink:#16241D; --mute:#5A6A60; --line:#B7C7BA; --warn:#E0A34A;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%; margin:0}
+  body{
+    background:var(--bg); color:var(--ink);
+    font-family:"Bricolage Grotesque",system-ui,-apple-system,"Segoe UI",sans-serif;
+    font-size:16px; line-height:1.45;
+  }
+  button{font:inherit; color:inherit}
+  :focus-visible{outline:3px solid var(--amber); outline-offset:2px}
+
+  .shell{height:100%; height:100dvh; display:flex; flex-direction:column}
+
+  /* Header */
+  .top{
+    background:var(--pine); color:var(--paper);
+    padding:14px 24px; display:flex; align-items:center;
+    justify-content:space-between; gap:12px; flex-wrap:wrap;
+  }
+  .top h1{
+    margin:0; font-family:"Instrument Serif",Georgia,serif; font-weight:400;
+    font-size:2.5rem; line-height:1; letter-spacing:-.01em;
+  }
+  .top p{margin:4px 0 0; font-size:.9rem; color:#B9CDBF}
+  .status{
+    display:flex; align-items:center; gap:9px; padding:8px 14px;
+    border-radius:999px; background:rgba(255,255,255,.09); font-size:.92rem; font-weight:600;
+  }
+  .status .dot{width:10px; height:10px; border-radius:50%; background:var(--warn)}
+  .status.open .dot{background:var(--matcha)}
+
+  /* Tabs (mobile) */
+  .tabs{display:none; background:var(--pine); padding:0 16px 10px; gap:8px}
+  .tabs button{
+    flex:1; padding:9px; border:1.5px solid #3B6455; background:transparent;
+    color:var(--paper); border-radius:10px; font-weight:600; cursor:pointer;
+  }
+  .tabs button[aria-selected="true"]{background:var(--matcha); color:var(--pine); border-color:var(--matcha)}
+
+  main{
+    flex:1; min-height:0; display:grid;
+    grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);
+    grid-template-rows:minmax(0,1fr);
+  }
+  .pane{min-height:0; overflow-y:auto}
+
+  /* Menu pane */
+  .menu{background:var(--paper); padding:22px 28px 48px}
+  .promo{
+    background:var(--amber-bg); border-left:5px solid var(--amber);
+    padding:14px 16px; border-radius:0 10px 10px 0; margin-bottom:26px;
+  }
+  .promo strong{display:block; font-size:1.05rem}
+  .promo ul{margin:8px 0 0; padding-left:18px}
+  .promo li{margin:2px 0}
+  .menu h2{margin:28px 0 4px; font-size:1.2rem; font-weight:800; letter-spacing:-.01em}
+  .menu h2:first-of-type{margin-top:0}
+  .colhead{
+    display:flex; justify-content:flex-end; gap:10px;
+    font-size:.82rem; color:var(--mute); padding:0 0 4px;
+    border-bottom:2px solid var(--pine);
+  }
+  .colhead span{width:4.7rem; text-align:right}
+  .colhead em{flex:1; font-style:normal; text-align:left}
+
+  .row{
+    display:flex; gap:10px; align-items:flex-start; width:100%;
+    text-align:left; background:none; border:0; border-bottom:1px solid var(--line);
+    padding:11px 4px; cursor:pointer;
+  }
+  .row:hover{background:rgba(47,107,79,.07)}
+  .row .main{flex:1; min-width:0}
+  .row .line1{display:flex; align-items:baseline; gap:8px}
+  .row .name{font-weight:600; line-height:1.3}
+  .row .dots{flex:1; min-width:10px; border-bottom:2px dotted var(--line); transform:translateY(-.3em)}
+  .row .desk{display:block; margin-top:2px; font-size:.85rem; color:var(--mute); padding-right:6px}
+  .p{width:4.7rem; text-align:right; font-variant-numeric:tabular-nums; font-weight:600; line-height:1.3}
+  .p s{display:block; font-weight:400; color:var(--mute); font-size:.8rem}
+  .p.promo{color:var(--amber)}
+
+  .sch{display:flex; justify-content:space-between; padding:8px 4px; border-bottom:1px solid var(--line)}
+  .sch.today{font-weight:700; border-left:4px solid var(--matcha); padding-left:10px; background:rgba(169,196,81,.14)}
+  .sch .off{color:var(--amber); font-weight:600}
+  .note{margin:10px 0 0; color:var(--mute); font-size:.92rem}
+  .addr{margin:6px 0 0; font-size:1.02rem}
+
+  /* Chat pane */
+  .chat{display:flex; flex-direction:column; border-left:1px solid var(--line); background:var(--bg); overflow:hidden}
+  .chat-head{padding:18px 22px 10px}
+  .chat-head h2{margin:0; font-size:1.2rem; font-weight:800}
+  .chat-head p{margin:3px 0 0; color:var(--mute); font-size:.9rem}
+  .quota{display:inline-block; margin-left:6px; padding:2px 9px; border-radius:999px; background:var(--amber-bg); color:var(--amber); font-size:.78rem; font-weight:700; vertical-align:middle}
+  .quota.low{background:#FBE3E3; color:#8B1E1E}
+  .quota.none{background:#ECECEC; color:#666}
+  #log{flex:1; min-height:0; overflow-y:auto; padding:8px 22px 12px; display:flex; flex-direction:column; gap:10px}
+  .msg{max-width:88%; padding:10px 14px; white-space:pre-wrap; overflow-wrap:anywhere}
+  .bot{align-self:flex-start; background:var(--paper); border:1px solid var(--line); border-radius:4px 16px 16px 16px}
+  .me{align-self:flex-end; background:var(--pine); color:var(--paper); border-radius:16px 4px 16px 16px}
+  .typing{color:var(--mute); font-style:italic}
+  .chips{display:flex; flex-wrap:wrap; gap:8px; padding:0 22px 12px}
+  .chips button{
+    padding:7px 13px; border:1.5px solid var(--leaf); background:transparent;
+    color:var(--pine); border-radius:999px; font-size:.9rem; cursor:pointer;
+  }
+  .chips button:hover{background:var(--leaf); color:#fff}
+  form{display:flex; gap:8px; padding:12px 22px 18px; background:var(--paper); border-top:1px solid var(--line)}
+  form input{
+    flex:1; min-width:0; padding:12px 14px; border:1.5px solid var(--line);
+    border-radius:10px; font:inherit; background:#fff;
+  }
+  form button{
+    padding:0 20px; border:0; border-radius:10px; background:var(--amber);
+    color:#fff; font-weight:700; cursor:pointer;
+  }
+  button:disabled{opacity:.5; cursor:not-allowed}
+
+  @media (prefers-reduced-motion:no-preference){
+    .msg{animation:in .18s ease-out}
+    @keyframes in{from{opacity:0; transform:translateY(4px)} to{opacity:1; transform:none}}
+  }
+
+  /* Mobile */
+  @media (max-width:820px){
+    .top{padding:12px 16px}
+    .top h1{font-size:2rem}
+    .tabs{display:flex}
+    main{display:flex; flex-direction:column}
+    .pane{display:none; flex:1; min-height:0}
+    .pane.active{display:block}
+    .chat.active{display:flex}
+    .menu{padding:18px 16px 40px}
+    .chat{border-left:0}
+    .p{width:4.2rem}
+    .colhead span{width:4.2rem}
+  }
+</style>
+</head>
+<body>
+<div class="shell">
+  <header class="top">
+    <div>
+      <h1>Your Tea</h1>
+      <p>Teh seduh, es, dan susu di Kota Bogor</p>
+    </div>
+    <div class="status" id="status" role="status"><span class="dot"></span><span id="statusText">Memeriksa jam buka…</span></div>
+  </header>
+
+  <div class="tabs" role="tablist">
+    <button role="tab" id="tabMenu" aria-selected="true">Menu</button>
+    <button role="tab" id="tabChat" aria-selected="false">Tanya bot</button>
+  </div>
+
+  <main>
+    <section class="pane menu active" id="menuPane" aria-label="Menu"></section>
+
+    <section class="pane chat" id="chatPane" aria-label="Tanya bot">
+      <div class="chat-head">
+        <h2>Tanya Your Tea</h2>
+        <p>Ketuk salah satu menu untuk bertanya, atau tulis sendiri. <span id="quotaBadge" class="quota"></span></p>
+      </div>
+      <div id="log" aria-live="polite"></div>
+      <div class="chips" id="chips">
+        <button type="button">Ada promo apa hari ini?</button>
+        <button type="button">Hari ini buka sampai jam berapa?</button>
+        <button type="button">Kapan libur?</button>
+        <button type="button">Alamatnya di mana?</button>
+      </div>
+      <form id="form">
+        <input id="input" placeholder="Tulis pertanyaan…" autocomplete="off" aria-label="Pertanyaan">
+        <button id="send" type="submit">Kirim</button>
+      </form>
+    </section>
+  </main>
+</div>
+
+<script>
+/* =====================================================
+   PENGATURAN
+   ===================================================== */
+// Bot ini OTOMATIS — tanpa API key, tanpa internet, tanpa setup apa pun.
+// Langsung buka file ini di browser → bot bisa jawab pertanyaan tentang
+// menu, harga, promo, jam buka, libur, alamat, dan topping.
+// (Jawaban dicocokkan dari data kedai di BISNIS di bawah.)
+// Batas per perangkat: 10 pertanyaan/hari (reset 00.00 WIB), lihat BATAS_HARIAN.
+//   Karena tidak ada biaya API, kamu bebas menaikkan BATAS_HARIAN atau
+//   menghapus batas sama sekali — sesuaikan dengan kebutuhan bisnis.
+
+const BISNIS = {
+  nama: "Your Tea",
+  alamat: "Jl. Kenanga Teduh No. 27, Kota Bogor, Jawa Barat 16161",
+
+  // Jam buka per hari (0 = Minggu ... 6 = Sabtu). null = libur.
+  jadwal: {
+    0: ["09.00", "22.00"],
+    1: ["10.00", "21.00"],
+    2: ["10.00", "20.30"],
+    3: ["10.00", "21.00"],
+    4: ["10.00", "21.00"],
+    5: ["10.00", "21.00"],
+    6: null,
+  },
+  // Tanggal khusus (YYYY-MM-DD). null = tutup, atau [buka, tutup].
+  khusus: {
+    "2026-12-25": { jam: null,               ket: "25 Desember 2026: libur Natal, tutup seharian" },
+    "2027-01-01": { jam: ["13.00", "21.00"], ket: "1 Januari 2027: Tahun Baru, buka mulai 13.00" }
+  },
+
+  promo: {
+    berlaku: "sampai 31 Desember 2026",
+    umum: [
+      "Beli 2 minuman apa saja (Senin sampai Kamis), gratis topping Jelly",
+      "Tunjukkan kartu mahasiswa, diskon Rp2.000 per minuman"
+    ]
+  },
+
+  // promo: harga khusus (opsional)
+  menu: [
+    { nama: "Original Tea",         reg: 10000, large: 13000, desk: "Teh hitam seduh, segar dan ringan." },
+    { nama: "Lemon Tea",            reg: 12000, large: 15000, desk: "Teh dengan perasan lemon, asam segar.", promo: { reg: 9000,  large: 12000 } },
+    { nama: "Lychee Tea",           reg: 15000, large: 18000, desk: "Teh dingin dengan sirup dan buah leci." },
+    { nama: "Peach Oolong",         reg: 16000, large: 19000, desk: "Oolong dengan aroma persik yang wangi." },
+    { nama: "Thai Tea",             reg: 15000, large: 18000, desk: "Teh Thailand manis dengan susu.", promo: { reg: 13000, large: 16000 } },
+    { nama: "Milk Tea",             reg: 16000, large: 19000, desk: "Teh susu klasik yang lembut." },
+    { nama: "Brown Sugar Milk Tea", reg: 20000, large: 24000, desk: "Teh susu dengan gula aren pekat.", promo: { reg: 17000, large: 21000 } },
+    { nama: "Matcha Latte",         reg: 22000, large: 26000, desk: "Matcha dengan susu, pahit dan manis seimbang." }
+  ],
+  topping: [
+    { nama: "Boba",        harga: 4000 },
+    { nama: "Cheese Foam", harga: 6000 },
+    { nama: "Jelly",       harga: 3000 }
+  ]
+};
+
+/* =====================================================
+   WAKTU & STATUS BUKA (zona waktu WIB)
+   ===================================================== */
+const HARI = ["Minggu","Senin","Selasa","Rabu","Kamis","Jumat","Sabtu"];
+const URUT = [1,2,3,4,5,6,0];
+const num = n => n.toLocaleString("id-ID");
+const rp  = n => "Rp" + num(n);
+const toMin = s => { const [h, m] = s.split("."); return (+h) * 60 + (+m); };
+
+function wib() {
+  const f = new Intl.DateTimeFormat("en-US", {
+    timeZone: "Asia/Jakarta", weekday: "short", year: "numeric", month: "2-digit",
+    day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23"
+  });
+  const p = {};
+  f.formatToParts(new Date()).forEach(x => p[x.type] = x.value);
+  const day = { Sun:0, Mon:1, Tue:2, Wed:3, Thu:4, Fri:5, Sat:6 }[p.weekday];
+  return { day, date: `${p.year}-${p.month}-${p.day}`, mins: (+p.hour % 24) * 60 + (+p.minute) };
+}
+function slotFor(date, day) {
+  const k = BISNIS.khusus[date];
+  return k ? k.jam : BISNIS.jadwal[day];
+}
+function statusNow() {
+  const t = wib(), slot = slotFor(t.date, t.day);
+  if (!slot) return { open: false, text: "Tutup hari ini (libur)" };
+  const o = toMin(slot[0]), c = toMin(slot[1]);
+  if (t.mins < o)  return { open: false, text: "Tutup, buka pukul " + slot[0] };
+  if (t.mins < c)  return { open: true,  text: "Buka sampai " + slot[1] + " WIB" };
+  return { open: false, text: "Sudah tutup, sampai jumpa besok" };
+}
+function renderStatus() {
+  const s = statusNow();
+  document.getElementById("status").className = "status" + (s.open ? " open" : "");
+  document.getElementById("statusText").textContent = s.text;
+}
+
+/* =====================================================
+   TAMPILAN MENU
+   ===================================================== */
+function priceCells(m) {
+  if (m.promo) {
+    return `<span class="p promo">${num(m.promo.reg)}<s>${num(m.reg)}</s></span>
+            <span class="p promo">${num(m.promo.large)}<s>${num(m.large)}</s></span>`;
+  }
+  return `<span class="p">${num(m.reg)}</span><span class="p">${num(m.large)}</span>`;
+}
+
+function renderMenu() {
+  const t = wib();
+  const promoList = BISNIS.promo.umum.map(x => `<li>${x}</li>`).join("");
+  const menuRows = BISNIS.menu.map(m => `
+    <button class="row" type="button" data-nama="${m.nama}" title="Tanya bot tentang ${m.nama}">
+      <span class="main">
+        <span class="line1"><span class="name">${m.nama}</span><i class="dots"></i></span>
+        <span class="desk">${m.desk}</span>
+      </span>
+      ${priceCells(m)}
+    </button>`).join("");
+  const topRows = BISNIS.topping.map(x => `
+    <div class="row" style="cursor:default">
+      <span class="main"><span class="line1"><span class="name">${x.nama}</span><i class="dots"></i></span></span>
+      <span class="p"></span><span class="p">+${num(x.harga)}</span>
+    </div>`).join("");
+  const schRows = URUT.map(d => {
+    const s = BISNIS.jadwal[d];
+    return `<div class="sch${d === t.day ? " today" : ""}">
+      <span>${HARI[d]}</span>
+      ${s ? `<span>${s[0]} sampai ${s[1]}</span>` : `<span class="off">Libur</span>`}
+    </div>`;
+  }).join("");
+  const khusus = Object.values(BISNIS.khusus).map(k => `<p class="note">${k.ket}</p>`).join("");
+
+  document.getElementById("menuPane").innerHTML = `
+    <div class="promo">
+      <strong>Promo ${BISNIS.promo.berlaku}</strong>
+      <ul>${promoList}<li>Harga promo tertera pada minuman bertanda warna oranye</li></ul>
+    </div>
+
+    <h2>Minuman</h2>
+    <div class="colhead"><em>Harga dalam rupiah</em><span>Reguler</span><span>Large</span></div>
+    ${menuRows}
+
+    <h2>Topping</h2>
+    ${topRows}
+
+    <h2>Jam buka dan libur</h2>
+    ${schRows}
+    ${khusus}
+
+    <h2>Alamat</h2>
+    <p class="addr">${BISNIS.alamat}</p>
+  `;
+}
+
+/* =====================================================
+   CHATBOT OTOMATIS (tanpa API key, tanpa internet)
+   ===================================================== */
+// Semua jawaban dicocokkan dari data kedai (BISNIS) — tidak butuh API,
+// tidak bisa error koneksi, dan selalu cepat.
+
+function jadwalText() {
+  return URUT.map(d => {
+    const s = BISNIS.jadwal[d];
+    return `• ${HARI[d]}: ${s ? s[0] + "–" + s[1] + " WIB" : "LIBUR"}`;
+  }).join("\n");
+}
+function salamWIB() {
+  const m = wib().mins;
+  if (m >= 300 && m < 660) return "Selamat pagi";
+  if (m < 900) return "Selamat siang";
+  if (m < 1080) return "Selamat sore";
+  return "Selamat malam";
+}
+function jawabSapa() {
+  return salamWIB() + "! 🍵 Halo, selamat datang di Your Tea.\nSaya bisa bantu soal: menu, harga, promo, jam buka, hari libur, alamat, dan topping. Mau tanya apa?";
+}
+function jawabPromo() {
+  const umum = BISNIS.promo.umum.map(x => "• " + x).join("\n");
+  const pm = BISNIS.menu.filter(m => m.promo).map(m =>
+    `• ${m.nama}: Reguler ${rp(m.promo.reg)} (normal ${rp(m.reg)}), Large ${rp(m.promo.large)} (normal ${rp(m.large)})`
+  ).join("\n");
+  return `🍵 Promo Your Tea (${BISNIS.promo.berlaku}):\n\n${umum}\n\nPlus harga promo khusus pada:\n${pm}`;
+}
+function jawabJam() {
+  const s = statusNow(), t = wib();
+  return `🕐 Jam buka Your Tea:\n${jadwalText()}\n\nSaat ini (${HARI[t.day]}): ${s.text}.`;
+}
+function jawabLibur() {
+  const k = Object.values(BISNIS.khusus).map(x => "• " + x.ket).join("\n");
+  return `Your Tea libur setiap hari Sabtu.\nLibur/khusus lainnya:\n${k}`;
+}
+function jawabAlamat() {
+  return `📍 Your Tea\n${BISNIS.alamat}\n\nDatang langsung atau tanya-tanya dulu ke saya ya. Sampai jumpa!`;
+}
+function jawabMenuList() {
+  const rows = BISNIS.menu.map(m => {
+    let h = `• ${m.nama} — Reguler ${rp(m.reg)}, Large ${rp(m.large)}`;
+    if (m.promo) h += ` (promo ${rp(m.promo.reg)} / ${rp(m.promo.large)})`;
+    return h;
+  }).join("\n");
+  return `🍵 Menu Your Tea:\n${rows}\n\nKetuk nama minuman di menu (atau tanyakan) untuk detail & topping.`;
+}
+function jawabDrink(m) {
+  let h = `🍵 ${m.nama}\n${m.desk}\nHarga: Reguler ${rp(m.reg)}, Large ${rp(m.large)}.`;
+  if (m.promo) h += `\nPromo ${BISNIS.promo.berlaku}: Reguler ${rp(m.promo.reg)}, Large ${rp(m.promo.large)}.`;
+  h += `\nTopping bisa ditambah: ${BISNIS.topping.map(x => x.nama + " +" + rp(x.harga)).join(", ")}.`;
+  return h;
+}
+function jawabTopping() {
+  const rows = BISNIS.topping.map(x => "• " + x.nama + ": +" + rp(x.harga)).join("\n");
+  return `Topping Your Tea:\n${rows}\n\nBeli 2 minuman (Senin–Kamis) gratis topping Jelly!`;
+}
+function jawabRekomendasi() {
+  return `Rekomendasi kami:\n• Brown Sugar Milk Tea — paling laku, manis gula aren.\n• Matcha Latte — buat pencinta matcha.\n• Thai Tea — segar dan manis.\n\nMau yang mana? Ketuk namanya di menu untuk detail harga.`;
+}
+function jawabWebsite() {
+  return `Menu, harga, promo, jam buka, dan alamat Your Tea sudah lengkap di halaman ini. Untuk info web atau pemesanan online terpisah, saya belum punya datanya — silakan tanya ke kasir saat datang, ya. 🙏`;
+}
+function jawabMakasih() {
+  return `Sama-sama! 🍵 Senang bisa bantu. Kalau ada pertanyaan lain, saya di sini.`;
+}
+function jawabFallback() {
+  return `Maaf, saya belum paham pertanyaan itu. 🙏\nSaya bisa bantu soal: menu, harga, promo, jam buka, hari libur, alamat, dan topping.\nCoba ketik salah satu, atau ketuk nama minuman di menu ya.`;
+}
+
+// Cari minuman dari teks: nama utuh dulu, lalu alias pendek.
+function cariMinuman(raw) {
+  for (const m of BISNIS.menu) {
+    if (raw.includes(" " + m.nama.toLowerCase() + " ")) return m;
+  }
+  const alias = [
+    ["matcha", "Matcha Latte"], ["brown sugar", "Brown Sugar Milk Tea"],
+    ["gula aren", "Brown Sugar Milk Tea"], ["thai tea", "Thai Tea"],
+    ["thai", "Thai Tea"], ["milk tea", "Milk Tea"], ["teh susu", "Milk Tea"],
+    ["lemon tea", "Lemon Tea"], ["lemon", "Lemon Tea"],
+    ["lychee tea", "Lychee Tea"], ["lychee", "Lychee Tea"], ["leci", "Lychee Tea"],
+    ["peach oolong", "Peach Oolong"], ["peach", "Peach Oolong"], ["oolong", "Peach Oolong"],
+    ["original tea", "Original Tea"], ["original", "Original Tea"], ["teh hitam", "Original Tea"]
+  ];
+  for (const [k, nama] of alias) {
+    if (raw.includes(" " + k + " ")) {
+      const m = BISNIS.menu.find(x => x.nama === nama);
+      if (m) return m;
+    }
+  }
+  return null;
+}
+
+// Fungsi utama: terima teks pelanggan → kembalikan jawaban.
+function jawabLokal(text) {
+  const raw = " " + text.toLowerCase().replace(/[^a-z0-9]/g, " ").replace(/\s+/g, " ").trim() + " ";
+  const ada = k => raw.includes(" " + k + " ");
+  const salahSatu = arr => arr.some(ada);
+
+  if (salahSatu(["terima kasih","makasih","makasi","thanks","thank you","tq","sukses"])) return jawabMakasih();
+  if (salahSatu(["promo","diskon","discount","murah","hemat","gratis","potongan","voucher","deal","promosi"])) return jawabPromo();
+  if (salahSatu(["jam","buka","tutup","operasional","jam berapa","jam buka","buka gak","buka nggak","buka tidak"])) return jawabJam();
+  if (salahSatu(["libur","hari libur","tutup hari"])) return jawabLibur();
+  if (salahSatu(["alamat","lokasi","dimana","di mana","tempat","cabang","posisi","maps","lokasinya"])) return jawabAlamat();
+  if (salahSatu(["topping","boba","jelly","cheese foam","tambahan","pearl","add on"])) return jawabTopping();
+  if (salahSatu(["rekomendasi","saran","rekom","enak","laku","favorit","bagus","mantap","paling","recommended"])) return jawabRekomendasi();
+
+  const m = cariMinuman(raw);
+  if (m) return jawabDrink(m);
+
+  if (salahSatu(["menu","minuman","ada apa","daftar","list","jual","macam","pilihan"])) return jawabMenuList();
+  if (salahSatu(["harga","berapa","cost","price","mahal","tarif"])) return jawabMenuList();
+  if (salahSatu(["website","web","online","pesan online","gofood","go food","grabfood","grab food","shopeefood","instagram","ig","sosmed","whatsapp","wa"])) return jawabWebsite();
+
+  if (salahSatu(["halo","hallo","hai","hi","hello","assalamualaikum","assalam","pagi","siang","sore","malam","selamat"])) return jawabSapa();
+  return jawabFallback();
+}
+
+const $ = id => document.getElementById(id);
+const log = $("log"), form = $("form"), input = $("input"), send = $("send");
+const riwayat = [];
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+function add(text, cls) {
+  const d = document.createElement("div");
+  d.className = "msg " + cls;
+  d.textContent = text;
+  log.appendChild(d);
+  log.scrollTop = log.scrollHeight;
+  return d;
+}
+const bersih = s => s.replace(/\*\*(.*?)\*\*/g, "$1").replace(/^\s*[*-]\s+/gm, "• ").replace(/#+\s*/g, "");
+
+/* ---------- SENSOR KATA KASAR ----------
+   Daftar kata yang dilarang di pesan pelanggan. Boleh ditambah/dikurangi sesuai kebutuhan.
+   Pesan yang mengandung salah satu kata ini ditolak dan tidak dikirim ke AI. */
+const KATA_DILARANG = [
+  "anjing","anjeng","asu","bangsat","bangke","bedebah","bejat","babi","banci","bencong",
+  "kontol","memek","pepek","pantek","titit","jembut","peler","ngentot","ngentod","ngewe",
+  "ngocok","puki","pukimak","pelacur","lonte","sundal","keparat","tolol","goblok","goblog",
+  "idiot","dongo","bloon","jancuk","jancok","damput","taik","tai","kirik","culun","setan",
+  "fuck","fucking","fck","shit","bitch","bastard","asshole","dick","pussy","cunt"
+];
+
+// Normalisasi teks supaya tipuan (huruf besar, angka leetspeak, simbol, pengulangan
+// huruf, spasi antar huruf) tetap ketahuan. Contoh: "aNj1ngg" -> "anjing".
+function normKasar(s) {
+  return s.toLowerCase()
+    .replace(/[013457@$]/g, c => ({0:"o",1:"i",3:"e",4:"a",5:"s",7:"t","@":"a","$":"s"}[c]))
+    .replace(/[^a-z]/g, " ")
+    .replace(/(.)\1+/g, "$1")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+// Cek apakah teks mengandung kata dilarang. Mengembalikan kata yang ketangkap, atau null.
+function cekKasar(text) {
+  const n = normKasar(text);
+  if (!n) return null;
+  const tanpaSpasi = n.replace(/\s/g, "");
+  for (const w of KATA_DILARANG) {
+    if (new RegExp("\\b" + w + "\\b").test(n)) return w;        // kata utuh
+    if (w.length >= 4 && tanpaSpasi.includes(w)) return w;       // tipuan spasi/ulangan, contoh "a n j i n g"
+  }
+  return null;
+}
+
+/* ---------- BATAS PERTANYAAN HARIAN ----------
+   Gratis 10 pertanyaan/hari per perangkat. Reset otomatis tiap 00.00 WIB.
+   Hitungan disimpan di localStorage, dipisah per tanggal (zona WIB). */
+const BATAS_HARIAN = 10;
+function hariWIB() {
+  return new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Jakarta", year:"numeric", month:"2-digit", day:"2-digit" }).format(new Date());
+}
+function sisaTanya() {
+  const hari = hariWIB();
+  const data = JSON.parse(localStorage.getItem("yourtea_chat") || "{}");
+  const jumlah = data.hari === hari ? (data.jumlah || 0) : 0;
+  return Math.max(0, BATAS_HARIAN - jumlah);
+}
+function catatTanya() {
+  const hari = hariWIB();
+  const data = JSON.parse(localStorage.getItem("yourtea_chat") || "{}");
+  const jumlah = data.hari === hari ? (data.jumlah || 0) : 0;
+  localStorage.setItem("yourtea_chat", JSON.stringify({ hari, jumlah: jumlah + 1 }));
+}
+function renderSisa() {
+  const sisa = sisaTanya();
+  const b = document.getElementById("quotaBadge");
+  if (!b) return;
+  b.textContent = "Sisa " + sisa + "/" + BATAS_HARIAN + " hari ini";
+  b.className = "quota" + (sisa === 0 ? " none" : sisa <= 2 ? " low" : "");
+}
+
+// (Bot otomatis — lihat jawabLokal di atas. Tidak ada panggilan API / tidak perlu internet.)
+
+async function ask(text) {
+  showTab("chat");
+  $("chips").style.display = "none";
+  add(text, "me");
+
+  const kasar = cekKasar(text);
+  if (kasar) {
+    add("Maaf, pesan kamu mengandung kata yang tidak pantas. Coba pakai bahasa yang sopan ya 🙏", "bot");
+    return;
+  }
+
+  if (sisaTanya() <= 0) {
+    add("Maaf, batas " + BATAS_HARIAN + " pertanyaan gratis hari ini sudah habis. Coba lagi besok, atau beli Bot VIP di website Your Tea untuk pertanyaan tak terbatas.", "bot");
+    return;
+  }
+
+  riwayat.push({ role: "user", content: text });
+  const wait = add("Sebentar, sedang mengetik…", "bot typing");
+  send.disabled = true;
+
+  try {
+    await sleep(400);                       // biar balasan terasa natural
+    const reply = jawabLokal(text);
+    catatTanya();
+    renderSisa();
+    riwayat.push({ role: "assistant", content: reply });
+    wait.className = "msg bot";
+    wait.textContent = reply;
+  } catch (err) {
+    riwayat.pop();
+    wait.className = "msg bot";
+    wait.textContent = "Maaf, terjadi kendala kecil. Coba ketik lagi ya.";
+  } finally {
+    send.disabled = false;
+    log.scrollTop = log.scrollHeight;
+  }
+}
+
+/* =====================================================
+   TAB (mobile) & EVENT
+   ===================================================== */
+function showTab(which) {
+  const isChat = which === "chat";
+  $("menuPane").classList.toggle("active", !isChat);
+  $("chatPane").classList.toggle("active", isChat);
+  $("tabMenu").setAttribute("aria-selected", String(!isChat));
+  $("tabChat").setAttribute("aria-selected", String(isChat));
+}
+ $("tabMenu").onclick = () => showTab("menu");
+ $("tabChat").onclick = () => showTab("chat");
+
+form.addEventListener("submit", e => {
+  e.preventDefault();
+  const t = input.value.trim();
+  if (!t) return;
+  input.value = "";
+  ask(t);
+});
+ $("chips").addEventListener("click", e => {
+  if (e.target.tagName === "BUTTON") ask(e.target.textContent);
+});
+ $("menuPane").addEventListener("click", e => {
+  const r = e.target.closest(".row[data-nama]");
+  if (r) ask("Ceritakan tentang " + r.dataset.nama + " dan berapa harganya.");
+});
+
+/* Mulai */
+// Di desktop kedua panel tampil; panel chat aktif agar bisa dipakai di mobile via tab.
+if (window.matchMedia("(min-width: 821px)").matches) {
+  $("chatPane").classList.add("active");
+}
+window.addEventListener("resize", () => {
+  if (window.matchMedia("(min-width: 821px)").matches) {
+    $("menuPane").classList.add("active");
+    $("chatPane").classList.add("active");
+  }
+});
+
+renderMenu();
+renderStatus();
+renderSisa();
+setInterval(renderStatus, 60000);
+add("Halo, selamat datang di Your Tea 🍵\nMau tanya menu, promo, jam buka, atau alamat?", "bot");
+</script>
+</body>
+  </html>
