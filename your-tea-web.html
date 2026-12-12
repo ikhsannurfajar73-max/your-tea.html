@@ -1,0 +1,709 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Your Tea | Pesan & Bot VIP</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&family=Instrument+Serif&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#E3ECE5; --paper:#F8FAF4; --pine:#143A2E; --leaf:#2F6B4F;
+    --matcha:#A9C451; --amber:#B8740F; --amber-bg:#F6E8CB;
+    --ink:#16241D; --mute:#5A6A60; --line:#B7C7BA; --warn:#E0A34A;
+    --wa:#1F8A4C;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0; min-height:100%}
+  body{
+    background:var(--bg); color:var(--ink);
+    font-family:"Bricolage Grotesque",system-ui,-apple-system,"Segoe UI",sans-serif;
+    font-size:16px; line-height:1.45;
+  }
+  button{font:inherit; color:inherit; cursor:pointer}
+  :focus-visible{outline:3px solid var(--amber); outline-offset:2px}
+  a{color:var(--leaf)}
+
+  .wrap{max-width:880px; margin:0 auto; padding:0 16px 60px}
+
+  header.top{
+    background:var(--pine); color:var(--paper); padding:16px 20px;
+    display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap;
+  }
+  header.top h1{
+    margin:0; font-family:"Instrument Serif",Georgia,serif; font-weight:400;
+    font-size:2.1rem; line-height:1;
+  }
+  header.top .sub{margin:4px 0 0; font-size:.85rem; color:#B9CDBF}
+  .userbox{display:flex; align-items:center; gap:10px; font-size:.92rem; font-weight:600}
+  .userbox button{background:rgba(255,255,255,.12); border:0; color:var(--paper); padding:7px 13px; border-radius:8px; font-weight:600}
+
+  .tabs{display:flex; gap:8px; padding:14px 0 4px; position:sticky; top:0; background:var(--bg); z-index:5}
+  .tabs button{
+    flex:1; padding:10px; border:1.5px solid var(--line); background:var(--paper);
+    color:var(--pine); border-radius:10px; font-weight:600;
+  }
+  .tabs button[aria-selected="true"]{background:var(--pine); color:var(--paper); border-color:var(--pine)}
+
+  section.view{display:none; padding-top:14px}
+  section.view.active{display:block}
+
+  h2.tit{margin:18px 0 4px; font-size:1.15rem; font-weight:800}
+  .promo{background:var(--amber-bg); border-left:5px solid var(--amber); padding:12px 14px; border-radius:0 10px 10px 0; margin:10px 0 14px; font-size:.92rem}
+
+  /* Login */
+  .card{background:var(--paper); border:1px solid var(--line); border-radius:14px; padding:22px; margin:18px 0}
+  .card h2{margin:0 0 4px; font-size:1.3rem}
+  .card p.lead{margin:0 0 14px; color:var(--mute); font-size:.92rem}
+  .modebtns{display:flex; gap:8px; margin:0 0 14px}
+  .modebtns button{flex:1; padding:9px; border:1.5px solid var(--line); background:#fff; color:var(--pine); border-radius:9px; font-weight:700}
+  .modebtns button[aria-selected="true"]{background:var(--pine); color:#fff; border-color:var(--pine)}
+  .field{margin:0 0 12px}
+  .field label{display:block; font-size:.82rem; color:var(--mute); margin:0 0 4px; font-weight:600}
+  .field input{
+    width:100%; padding:12px 14px; border:1.5px solid var(--line); border-radius:10px; font:inherit; background:#fff;
+  }
+  .btn{
+    display:inline-block; padding:12px 22px; border:0; border-radius:10px; background:var(--amber);
+    color:#fff; font-weight:700; text-align:center;
+  }
+  .btn.pine{background:var(--pine)}
+  .btn.wa{background:var(--wa)}
+  .btn.block{display:block; width:100%}
+  .btn:disabled{opacity:.5; cursor:not-allowed}
+  .note{font-size:.82rem; color:var(--mute); margin:10px 0 0}
+
+  /* Menu items */
+  .item{display:flex; gap:12px; align-items:flex-start; background:var(--paper); border:1px solid var(--line); border-radius:12px; padding:12px 14px; margin:0 0 10px}
+  .item .info{flex:1; min-width:0}
+  .item .name{font-weight:700; line-height:1.3}
+  .item .desc{display:block; margin-top:2px; font-size:.85rem; color:var(--mute)}
+  .pricebtns{display:flex; flex-direction:column; gap:6px; align-items:stretch; min-width:7.5rem}
+  .pricebtns button{background:var(--pine); color:var(--paper); border:0; border-radius:8px; padding:8px 10px; font-weight:700; font-size:.86rem; white-space:nowrap}
+  .pricebtns button s{font-weight:400; opacity:.7; font-size:.74rem; display:block}
+  .pricebtns button.promo{background:var(--amber)}
+
+  .top-item{display:flex; justify-content:space-between; align-items:center; background:var(--paper); border:1px solid var(--line); border-radius:10px; padding:10px 14px; margin:0 0 8px}
+  .top-item button{background:var(--leaf); color:#fff; border:0; border-radius:8px; padding:6px 12px; font-weight:700; font-size:.85rem}
+
+  /* Cart */
+  .cartline{display:flex; gap:10px; align-items:center; background:var(--paper); border:1px solid var(--line); border-radius:10px; padding:10px 12px; margin:0 0 8px}
+  .cartline .ci{flex:1; min-width:0}
+  .cartline .ci .cn{font-weight:700}
+  .cartline .ci .cs{font-size:.82rem; color:var(--mute)}
+  .stepper{display:flex; align-items:center; gap:8px}
+  .stepper button{width:30px; height:30px; border:1.5px solid var(--line); background:#fff; border-radius:8px; font-weight:700}
+  .stepper .q{min-width:20px; text-align:center; font-weight:700}
+  .cartline .csub{font-weight:700; min-width:5rem; text-align:right}
+  .cartline .del{background:none; border:0; color:var(--warn); font-weight:700; padding:4px 8px}
+  .totalrow{display:flex; justify-content:space-between; align-items:center; font-size:1.1rem; font-weight:800; margin:14px 0; padding-top:12px; border-top:2px solid var(--pine)}
+  .empty{text-align:center; color:var(--mute); padding:30px 10px; font-size:.95rem}
+
+  /* VIP */
+  .vipcard{background:linear-gradient(135deg,#143A2E,#2F6B4F); color:var(--paper); border-radius:16px; padding:24px; margin:14px 0}
+  .vipcard .badge{display:inline-block; background:var(--amber); color:#fff; padding:3px 12px; border-radius:999px; font-size:.78rem; font-weight:800; letter-spacing:.04em}
+  .vipcard h2{margin:10px 0 4px; font-family:"Instrument Serif",Georgia,serif; font-weight:400; font-size:1.8rem}
+  .vipcard .price{font-size:1.6rem; font-weight:800; margin:8px 0}
+  .vipcard .price small{font-size:.85rem; font-weight:500; opacity:.8}
+  .vipcard ul{margin:12px 0 16px; padding-left:18px}
+  .vipcard ul li{margin:5px 0}
+
+  /* Pembayaran */
+  .pay-amount{background:var(--amber-bg); border:1px solid var(--amber); border-radius:12px; padding:14px 16px; margin:10px 0 14px; text-align:center}
+  .pay-amount .lbl{font-size:.82rem; color:var(--amber); font-weight:700; letter-spacing:.04em}
+  .pay-amount .val{font-size:1.8rem; font-weight:800; color:var(--pine)}
+  .pay-tabs{display:flex; gap:8px; margin:0 0 12px}
+  .pay-tabs button{flex:1; padding:11px; border:1.5px solid var(--line); background:#fff; color:var(--pine); border-radius:10px; font-weight:700}
+  .pay-tabs button[aria-selected="true"]{background:var(--pine); color:#fff; border-color:var(--pine)}
+  .pay-panel{display:none; background:var(--paper); border:1px solid var(--line); border-radius:12px; padding:16px; margin:0 0 14px}
+  .pay-panel.active{display:block}
+  #qrisImg img{display:block; max-width:260px; width:100%; margin:0 auto; border-radius:10px}
+  .qris-ph{max-width:260px; width:100%; margin:0 auto; aspect-ratio:1/1; border:2px dashed var(--line); border-radius:10px; display:flex; align-items:center; justify-content:center; text-align:center; color:var(--mute); font-size:.9rem; padding:18px; background:repeating-linear-gradient(45deg,#fff,#fff 10px,#F2F6EF 10px,#F2F6EF 20px)}
+  .bankcard{border:1.5px solid var(--line); border-radius:10px; padding:12px 14px; margin:0 0 10px; cursor:pointer; background:#fff}
+  .bankcard.sel{border-color:var(--pine); background:#EEF5EF}
+  .bankcard .bk{font-weight:800; font-size:1.05rem}
+  .bankcard .nr{font-size:1.3rem; font-weight:800; letter-spacing:.02em; color:var(--pine); margin:2px 0}
+  .bankcard .an{font-size:.88rem; color:var(--mute)}
+  .bankcard .cp{float:right; background:var(--leaf); color:#fff; border:0; border-radius:7px; padding:5px 11px; font-weight:700; font-size:.8rem}
+
+  .toast{position:fixed; left:50%; bottom:20px; transform:translateX(-50%); background:var(--pine); color:#fff; padding:10px 18px; border-radius:999px; font-weight:600; font-size:.9rem; box-shadow:0 6px 20px rgba(0,0,0,.2); opacity:0; transition:opacity .25s; pointer-events:none; z-index:50}
+  .toast.show{opacity:1}
+
+  @media (max-width:560px){
+    header.top h1{font-size:1.7rem}
+    .pricebtns{min-width:6.2rem}
+  }
+</style>
+</head>
+<body>
+<header class="top">
+  <div>
+    <h1>Your Tea</h1>
+    <p class="sub">Pesan & Bot VIP</p>
+  </div>
+  <div class="userbox" id="userbox"></div>
+</header>
+
+<div class="wrap">
+  <!-- LOGIN -->
+  <section id="loginView" class="view active">
+    <div class="card">
+      <h2>Masuk Akun</h2>
+      <p class="lead">Punya akun? Masuk dengan username &amp; password. Belum punya? Daftar dulu — gratis.</p>
+      <div class="modebtns">
+        <button id="modeMasuk" aria-selected="true">Masuk</button>
+        <button id="modeDaftar" aria-selected="false">Daftar</button>
+      </div>
+
+      <form id="formMasuk">
+        <div class="field">
+          <label for="mUser">Username</label>
+          <input id="mUser" type="text" placeholder="Username kamu" autocomplete="username" required>
+        </div>
+        <div class="field">
+          <label for="mPass">Password</label>
+          <input id="mPass" type="password" placeholder="Password" autocomplete="current-password" required>
+        </div>
+        <button class="btn block" type="submit">Masuk</button>
+      </form>
+
+      <form id="formDaftar" hidden>
+        <div class="field">
+          <label for="dUser">Username</label>
+          <input id="dUser" type="text" placeholder="Buat username" autocomplete="username" required>
+        </div>
+        <div class="field">
+          <label for="dPass">Password</label>
+          <input id="dPass" type="password" placeholder="Minimal 4 karakter" autocomplete="new-password" required>
+        </div>
+        <div class="field">
+          <label for="dPass2">Ulangi Password</label>
+          <input id="dPass2" type="password" placeholder="Ketik ulang password" autocomplete="new-password" required>
+        </div>
+        <div class="field">
+          <label for="dNama">Nama lengkap</label>
+          <input id="dNama" type="text" placeholder="Nama kamu" autocomplete="name" required>
+        </div>
+        <button class="btn block" type="submit">Daftar</button>
+      </form>
+      <p class="note">Akun disimpan di perangkat ini saja (tidak butuh server). Username &amp; password dipakai untuk masuk lagi di HP/tablet yang sama.</p>
+    </div>
+  </section>
+
+  <!-- APP -->
+  <section id="appView" class="view">
+    <div class="tabs" role="tablist">
+      <button id="tabMenu" aria-selected="true">Menu</button>
+      <button id="tabCart" aria-selected="false">Keranjang <span id="cartCount"></span></button>
+      <button id="tabVip" aria-selected="false">Bot VIP</button>
+    </div>
+
+    <div id="menuView" class="view active">
+      <div class="promo" id="promoBox"></div>
+      <h2 class="tit">Minuman</h2>
+      <div id="menuList"></div>
+      <h2 class="tit">Topping (tambahan)</h2>
+      <div id="topList"></div>
+      <p class="note">Sudah punya pertanyaan soal menu? Buka <a href="your-tea.html">chatbot Your Tea</a>.</p>
+    </div>
+
+    <div id="cartView" class="view">
+      <h2 class="tit">Keranjang kamu</h2>
+      <div id="cartList"></div>
+      <div id="cartTotal"></div>
+    </div>
+
+    <div id="vipView" class="view">
+      <div class="vipcard">
+        <span class="badge">VIP</span>
+        <h2>Bot VIP Your Tea</h2>
+        <div class="price" id="vipPrice"></div>
+        <p>Pertanyaan tak terbatas di chatbot Your Tea, setiap hari — tanpa batas 10 pertanyaan/hari.</p>
+        <ul>
+          <li>Tanya menu, harga, promo sebanyak yang kamu mau</li>
+          <li>Jawaban lebih cepat dan prioritas</li>
+          <li>Akses selama 30 hari</li>
+        </ul>
+        <button class="btn wa block" id="btnBeliVip">Beli Bot VIP</button>
+        <p class="note" style="color:#B9CDBF">Setelah pembayaran dikonfirmasi, kami kirim kode VIP. Masukkan kode itu di chatbot untuk membuka pertanyaan tak terbatas.</p>
+      </div>
+    </div>
+
+    <!-- Pembayaran (dipakai untuk pesanan & VIP) -->
+    <div id="bayarView" class="view">
+      <h2 class="tit">Pembayaran</h2>
+      <div class="pay-amount">
+        <div class="lbl">YANG HARUS DIBAYAR</div>
+        <div class="val" id="bayarVal"></div>
+      </div>
+      <div class="pay-tabs">
+        <button id="ptQris" aria-selected="true">QRIS</button>
+        <button id="ptBank" aria-selected="false">Transfer Bank</button>
+      </div>
+      <div id="qrisPanel" class="pay-panel active">
+        <div id="qrisImg"></div>
+        <p class="note" id="qrisNote" style="text-align:center; margin-top:10px"></p>
+      </div>
+      <div id="bankPanel" class="pay-panel">
+        <div id="bankList"></div>
+        <p class="note">Pilih bank, lalu transfer sesuai jumlah di atas. Tap "Salin" untuk menyalin nomor rekening.</p>
+      </div>
+      <button class="btn block" id="btnKonfirmasi">Konfirmasi Pesanan</button>
+      <p class="note" style="text-align:center">Pesanan dicatat di halaman ini (tidak pindah ke WhatsApp). Tombol WhatsApp untuk kirim bukti muncul di halaman konfirmasi.</p>
+      <button class="btn pine block" id="btnKembali" style="margin-top:8px">Kembali</button>
+    </div>
+
+    <!-- Konfirmasi: pesanan tetap di halaman, tidak lompat ke WhatsApp -->
+    <div id="konfView" class="view">
+      <h2 class="tit" id="konfTitle">Pesanan Diterima 🎉</h2>
+      <div class="card">
+        <p>Terima kasih, <strong id="konfNama"></strong>! Pesanan kamu sudah dicatat.</p>
+        <div id="konfRingkas"></div>
+        <p class="note" id="konfCatatan"></p>
+        <button class="btn wa block" id="btnWAkonf">Kirim bukti bayar via WhatsApp</button>
+        <button class="btn pine block" id="btnSelesai" style="margin-top:8px">Selesai</button>
+      </div>
+    </div>
+  </section>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* =====================================================
+   PENGATURAN — ubah bagian ini
+   ===================================================== */
+// >>> ISI NOMOR WhatsApp KEDAI (format 62..., tanpa + atau 0 di depan)
+const WA_TOKO   = "6281234567890";
+const HARGA_VIP = 25000;            // harga Bot VIP (rupiah / 30 hari)
+
+// PEMBAYARAN — QRIS sudah ditanam sebagai base64 di bawah (CONTOH — ganti dengan QRIS asli).
+//   bank: sudah diisi contoh acak — GANTI dengan rekening asli kedai sebelum dipakai.
+const PEMBAYARAN = {
+  qris: {
+    gambar: "data:image/png;base64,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",   // QRIS ditanam sebagai data base64 (HTML mandiri, tanpa file terpisah). Ganti base64 ini dengan QRIS asli.
+    contoh: true,         // true = tampilkan label "Contoh". Set jadi false setelah QRIS asli dipasang.
+    catatan: "Scan QRIS ini pakai e-wallet atau m-banking apa saja, lalu bayar sesuai jumlah di atas."
+  },
+  bank: [
+    // ← GANTI nanti dengan rekening ASLI kedai sebelum dipakai (nomor di bawah hanya contoh acak).
+    { bank: "BCA",         norek: "1234567890", nama: "Your Tea" },
+    { bank: "Mandiri",     norek: "0987654321", nama: "Your Tea" },
+    { bank: "BRI",         norek: "0123456789", nama: "Your Tea" },
+    { bank: "BNI",         norek: "9876543210", nama: "Your Tea" },
+    { bank: "CIMB Niaga",  norek: "5678901234", nama: "Your Tea" }
+  ]
+};
+
+const BISNIS = {
+  nama: "Your Tea",
+  promo: {
+    berlaku: "sampai 31 Desember 2026",
+    umum: [
+      "Beli 2 minuman apa saja (Senin sampai Kamis), gratis topping Jelly",
+      "Tunjukkan kartu mahasiswa, diskon Rp2.000 per minuman"
+    ]
+  },
+  menu: [
+    { nama: "Original Tea",         reg: 10000, large: 13000, desk: "Teh hitam seduh, segar dan ringan." },
+    { nama: "Lemon Tea",            reg: 12000, large: 15000, desk: "Teh dengan perasan lemon, asam segar.", promo: { reg: 9000,  large: 12000 } },
+    { nama: "Lychee Tea",           reg: 15000, large: 18000, desk: "Teh dingin dengan sirup dan buah leci." },
+    { nama: "Peach Oolong",         reg: 16000, large: 19000, desk: "Oolong dengan aroma persik yang wangi." },
+    { nama: "Thai Tea",             reg: 15000, large: 18000, desk: "Teh Thailand manis dengan susu.", promo: { reg: 13000, large: 16000 } },
+    { nama: "Milk Tea",             reg: 16000, large: 19000, desk: "Teh susu klasik yang lembut." },
+    { nama: "Brown Sugar Milk Tea", reg: 20000, large: 24000, desk: "Teh susu dengan gula aren pekat.", promo: { reg: 17000, large: 21000 } },
+    { nama: "Matcha Latte",         reg: 22000, large: 26000, desk: "Matcha dengan susu, pahit dan manis seimbang." }
+  ],
+  topping: [
+    { nama: "Boba",        harga: 4000 },
+    { nama: "Cheese Foam", harga: 6000 },
+    { nama: "Jelly",       harga: 3000 }
+  ]
+};
+
+/* =====================================================
+   UTIL & STATE
+   ===================================================== */
+const num = n => n.toLocaleString("id-ID");
+const rp  = n => "Rp" + num(n);
+const $   = id => document.getElementById(id);
+
+function getUsers(){ try { return JSON.parse(localStorage.getItem("yt_users")) || [] } catch(e){ return [] } }
+function setUsers(a){ localStorage.setItem("yt_users", JSON.stringify(a)) }
+function curUser(){ try { return JSON.parse(localStorage.getItem("yt_login")) } catch(e){ return null } }
+function setCurUser(u){ localStorage.setItem("yt_login", JSON.stringify(u)) }
+function getCart(){ try { return JSON.parse(localStorage.getItem("yt_cart")) || [] } catch(e){ return [] } }
+function setCart(c){ localStorage.setItem("yt_cart", JSON.stringify(c)) }
+
+let cart = getCart();
+let login = curUser();
+
+// state pembayaran: jenis "pesanan"|"vip", jumlah, metode "qris"|"bank:<nama>"
+let bayar = { jenis:"pesanan", jumlah:0, metode:"qris", bank:"", back:"cart" };
+
+function toast(msg){
+  const t = $("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  clearTimeout(window._tt);
+  window._tt = setTimeout(() => t.classList.remove("show"), 1800);
+}
+
+/* =====================================================
+   TAMPILAN LOGIN / APP
+   ===================================================== */
+function renderUserbox(){
+  const box = $("userbox");
+  if (login){
+    box.innerHTML = `<span>Halo, ${login.nama}</span><button id="btnKeluar">Keluar</button>`;
+    $("btnKeluar").onclick = () => {
+      login = null;
+      localStorage.removeItem("yt_login");
+      tampil();
+    };
+  } else {
+    box.innerHTML = "";
+  }
+}
+
+function tampil(){
+  renderUserbox();
+  const logged = !!login;
+  $("loginView").classList.toggle("active", !logged);
+  $("appView").style.display = logged ? "block" : "none";
+  if (logged){
+    renderMenu(); renderTop(); renderPromo(); renderCart(); renderVip(); renderCount();
+    showView("menu");
+  }
+}
+
+/* Mode Masuk / Daftar */
+function setMode(m){
+  const masuk = m === "masuk";
+  $("modeMasuk").setAttribute("aria-selected", String(masuk));
+  $("modeDaftar").setAttribute("aria-selected", String(!masuk));
+  $("formMasuk").hidden = !masuk;
+  $("formDaftar").hidden = masuk;
+}
+ $("modeMasuk").onclick = () => setMode("masuk");
+ $("modeDaftar").onclick = () => setMode("daftar");
+setMode("masuk");
+
+ $("formMasuk").addEventListener("submit", e => {
+  e.preventDefault();
+  const user = $("mUser").value.trim().toLowerCase();
+  const pass = $("mPass").value;
+  const u = getUsers().find(x => x.user.toLowerCase() === user && x.pass === pass);
+  if (!u){ toast("Username atau password salah."); return; }
+  login = { user:u.user, nama:u.nama };
+  setCurUser(login);
+  tampil();
+});
+
+ $("formDaftar").addEventListener("submit", e => {
+  e.preventDefault();
+  const user = $("dUser").value.trim();
+  const pass = $("dPass").value;
+  const pass2 = $("dPass2").value;
+  const nama = $("dNama").value.trim();
+  if (user.length < 3){ toast("Username minimal 3 karakter."); return; }
+  if (pass.length < 4){ toast("Password minimal 4 karakter."); return; }
+  if (pass !== pass2){ toast("Password tidak sama."); return; }
+  if (!nama){ toast("Isi nama kamu."); return; }
+  const users = getUsers();
+  if (users.some(x => x.user.toLowerCase() === user.toLowerCase())){
+    toast("Username sudah dipakai, pilih yang lain."); return;
+  }
+  users.push({ user, pass, nama });
+  setUsers(users);
+  login = { user, nama };
+  setCurUser(login);
+  toast("Akun dibuat. Selamat datang!");
+  tampil();
+});
+
+/* =====================================================
+   MENU
+   ===================================================== */
+function renderPromo(){
+  const list = BISNIS.promo.umum.map(x => `<li>${x}</li>`).join("");
+  $("promoBox").innerHTML = `<strong>Promo ${BISNIS.promo.berlaku}</strong><ul style="margin:6px 0 0;padding-left:18px">${list}</ul>`;
+}
+
+function priceBtn(m, size, hargaPromo, hargaNormal){
+  const promo = hargaPromo != null;
+  const harga = promo ? hargaPromo : hargaNormal;
+  const core = promo ? `${rp(harga)}<s>${rp(hargaNormal)}</s>` : rp(harga);
+  return `<button class="${promo?"promo":""}" data-add="1" data-nama="${m.nama}" data-size="${size}" data-harga="${harga}">${core}</button>`;
+}
+
+function renderMenu(){
+  $("menuList").innerHTML = BISNIS.menu.map(m => `
+    <div class="item">
+      <div class="info">
+        <div class="name">${m.nama}</div>
+        <span class="desc">${m.desk}</span>
+      </div>
+      <div class="pricebtns">
+        ${priceBtn(m, "Reguler", m.promo?.reg, m.reg)}
+        ${priceBtn(m, "Large", m.promo?.large, m.large)}
+      </div>
+    </div>`).join("");
+}
+
+function renderTop(){
+  $("topList").innerHTML = BISNIS.topping.map(x => `
+    <div class="top-item">
+      <div><div class="name" style="font-weight:700">${x.nama}</div></div>
+      <button data-add="1" data-nama="${x.nama}" data-size="Topping" data-harga="${x.harga}">+ ${rp(x.harga)}</button>
+    </div>`).join("");
+}
+
+ $("menuView").addEventListener("click", e => {
+  const b = e.target.closest("[data-add]");
+  if (!b) return;
+  addToCart(b.dataset.nama, b.dataset.size, +b.dataset.harga);
+});
+
+/* =====================================================
+   KERANJANG
+   ===================================================== */
+function keyOf(nama, size){ return nama + "|" + size }
+
+function addToCart(nama, size, harga){
+  const k = keyOf(nama, size);
+  const found = cart.find(x => x.key === k);
+  if (found) found.qty++;
+  else cart.push({ key:k, nama, size, harga, qty:1 });
+  setCart(cart);
+  renderCart(); renderCount();
+  toast(`Ditambah: ${nama} (${size})`);
+}
+
+function changeQty(key, delta){
+  const it = cart.find(x => x.key === key);
+  if (!it) return;
+  it.qty += delta;
+  if (it.qty <= 0) cart = cart.filter(x => x.key !== key);
+  setCart(cart);
+  renderCart(); renderCount();
+}
+
+function hapusItem(key){
+  cart = cart.filter(x => x.key !== key);
+  setCart(cart);
+  renderCart(); renderCount();
+}
+
+function totalCart(){
+  return cart.reduce((s, x) => s + x.harga * x.qty, 0);
+}
+
+function renderCount(){
+  const n = cart.reduce((s, x) => s + x.qty, 0);
+  $("cartCount").textContent = n ? `(${n})` : "";
+}
+
+function renderCart(){
+  const box = $("cartList");
+  if (!cart.length){
+    box.innerHTML = `<div class="empty">Keranjang masih kosong. Pilih menu di tab "Menu".</div>`;
+    $("cartTotal").innerHTML = "";
+    return;
+  }
+  box.innerHTML = cart.map(x => `
+    <div class="cartline">
+      <div class="ci">
+        <div class="cn">${x.nama}</div>
+        <div class="cs">${x.size} &middot; ${rp(x.harga)}</div>
+      </div>
+      <div class="stepper">
+        <button data-delta="-1" data-key="${x.key}">&minus;</button>
+        <span class="q">${x.qty}</span>
+        <button data-delta="1" data-key="${x.key}">+</button>
+      </div>
+      <div class="csub">${rp(x.harga * x.qty)}</div>
+      <button class="del" data-del="${x.key}" aria-label="Hapus">Hapus</button>
+    </div>`).join("");
+  $("cartTotal").innerHTML = `
+    <div class="totalrow"><span>Total</span><span>${rp(totalCart())}</span></div>
+    <button class="btn block" id="btnCheckout">Lanjut ke Pembayaran</button>
+    <p class="note">Bayar via QRIS atau transfer bank. Pesanan diproses setelah pembayaran dikonfirmasi.</p>`;
+  $("btnCheckout").onclick = () => bukaPembayaran("pesanan", totalCart(), "cart");
+}
+
+ $("cartList").addEventListener("click", e => {
+  const s = e.target.closest("[data-delta]");
+  if (s){ changeQty(s.dataset.key, +s.dataset.delta); return; }
+  const d = e.target.closest("[data-del]");
+  if (d) hapusItem(d.dataset.del);
+});
+
+/* =====================================================
+   BOT VIP
+   ===================================================== */
+function renderVip(){
+  $("vipPrice").innerHTML = `${rp(HARGA_VIP)} <small>/ 30 hari</small>`;
+  $("btnBeliVip").onclick = () => bukaPembayaran("vip", HARGA_VIP, "vip");
+}
+
+/* =====================================================
+   PEMBAYARAN (QRIS / Transfer Bank)
+   ===================================================== */
+function bukaPembayaran(jenis, jumlah, back){
+  bayar = { jenis, jumlah, metode:"qris", bank:"", back };
+  $("bayarVal").textContent = rp(jumlah);
+  pilihMetode("qris");
+  showView("bayar");
+  // gulir ke area pembayaran (ke bawah, ke tempat bayar) — bukan ke atas header.
+  // pakai requestAnimationFrame agar posisi sudah terhitung setelah tampilan berganti.
+  requestAnimationFrame(() => {
+    const el = $("bayarView");
+    const y = el.getBoundingClientRect().top + window.scrollY - 64;
+    window.scrollTo({ top: Math.max(0, y), behavior:"smooth" });
+  });
+}
+
+function pilihMetode(m){
+  const qris = m === "qris";
+  $("ptQris").setAttribute("aria-selected", String(qris));
+  $("ptBank").setAttribute("aria-selected", String(!qris));
+  $("qrisPanel").classList.toggle("active", qris);
+  $("bankPanel").classList.toggle("active", !qris);
+  if (qris){
+    bayar.metode = "qris"; bayar.bank = "";
+  } else {
+    bayar.metode = "bank";
+    if (!bayar.bank && PEMBAYARAN.bank.length) bayar.bank = PEMBAYARAN.bank[0].bank;
+  }
+  renderQris(); renderBank();
+}
+
+ $("ptQris").onclick = () => pilihMetode("qris");
+ $("ptBank").onclick = () => pilihMetode("bank");
+
+function renderQris(){
+  const q = PEMBAYARAN.qris;
+  const cap = q.contoh
+    ? `<p class="note" style="text-align:center; margin-top:8px">Contoh QRIS — ganti dengan QRIS asli dari provider pembayaran (lihat <strong>PEMBAYARAN.qris.gambar</strong>).</p>`
+    : "";
+  $("qrisImg").innerHTML = q.gambar
+    ? `<img src="${q.gambar}" alt="QRIS ${BISNIS.nama}">${cap}`
+    : `<div class="qris-ph">Gambar QRIS menyusul.<br>Tempat ini akan diisi kode QRIS kedai.</div>`;
+  $("qrisNote").textContent = q.catatan;
+}
+
+function renderBank(){
+  if (!PEMBAYARAN.bank.length){
+    $("bankList").innerHTML = `<p class="note">Data rekening menyusul.</p>`;
+    return;
+  }
+  $("bankList").innerHTML = PEMBAYARAN.bank.map(b => `
+    <div class="bankcard${bayar.bank===b.bank?" sel":""}" data-bank="${b.bank}">
+      <button class="cp" data-salin="${b.norek}">Salin</button>
+      <div class="bk">${b.bank}</div>
+      <div class="nr">${b.norek}</div>
+      <div class="an">a.n. ${b.nama}</div>
+    </div>`).join("");
+}
+
+ $("bankList").addEventListener("click", e => {
+  const cp = e.target.closest("[data-salin]");
+  if (cp){
+    e.stopPropagation();
+    const norek = cp.dataset.salin;
+    if (navigator.clipboard?.writeText) navigator.clipboard.writeText(norek).then(() => toast("Nomor rekening disalin ✅"));
+    else { const t = document.createElement("textarea"); t.value = norek; document.body.appendChild(t); t.select(); document.execCommand("copy"); document.body.removeChild(t); toast("Nomor rekening disalin ✅"); }
+    return;
+  }
+  const c = e.target.closest("[data-bank]");
+  if (c){ bayar.bank = c.dataset.bank; bayar.metode = "bank"; renderBank(); }
+});
+
+ $("btnKembali").onclick = () => showView(bayar.back);
+
+let pesanWA = "";
+
+function tampilkanKonfirmasi(ringkas, metodeTxt){
+  $("konfTitle").textContent = bayar.jenis === "vip" ? "Pembelian VIP Diterima 🎉" : "Pesanan Diterima 🎉";
+  $("konfNama").textContent = login.nama;
+  $("konfRingkas").innerHTML = ringkas;
+  $("konfCatatan").innerHTML = bayar.jenis === "vip"
+    ? `Selesaikan pembayaran via <strong>${metodeTxt}</strong> sesuai jumlah di atas. Setelah bayar, kirim bukti ke WhatsApp kami. <strong>Kode VIP</strong> dikirim setelah pembayaran dikonfirmasi.`
+    : `Selesaikan pembayaran via <strong>${metodeTxt}</strong> sesuai jumlah di atas. Setelah bayar, kirim bukti ke WhatsApp kami supaya pesanan diproses.`;
+  showView("konf");
+  requestAnimationFrame(() => {
+    const el = $("konfView");
+    const y = el.getBoundingClientRect().top + window.scrollY - 64;
+    window.scrollTo({ top: Math.max(0, y), behavior:"smooth" });
+  });
+}
+
+ $("btnKonfirmasi").onclick = () => {
+  if (!login){ toast("Silakan login dulu."); return; }
+  const metodeTxt = bayar.metode === "qris" ? "QRIS" : ("Transfer Bank - " + bayar.bank);
+  let ringkas;
+  if (bayar.jenis === "pesanan"){
+    if (!cart.length) return;
+    const lines = cart.map(x => `- ${x.nama} (${x.size}) x${x.qty} — ${rp(x.harga * x.qty)}`).join("\n");
+    pesanWA =
+`Halo ${BISNIS.nama}, saya mau pesan:
+
+ ${lines}
+
+Total: ${rp(bayar.jumlah)}
+Bayar via: ${metodeTxt}
+
+Nama: ${login.nama}`;
+    ringkas = cart.map(x => `
+      <div class="cartline" style="margin:0 0 6px">
+        <div class="ci"><div class="cn">${x.nama}</div><div class="cs">${x.size} x${x.qty}</div></div>
+        <div class="csub">${rp(x.harga * x.qty)}</div>
+      </div>`).join("")
+      + `<div class="totalrow"><span>Total</span><span>${rp(bayar.jumlah)}</span></div>`;
+    cart = []; setCart(cart); renderCart(); renderCount();
+  } else {
+    pesanWA =
+`Halo ${BISNIS.nama}, saya mau beli Bot VIP (${rp(bayar.jumlah)} / 30 hari).
+Bayar via: ${metodeTxt}
+
+Nama: ${login.nama}`;
+    ringkas = `
+      <div class="cartline" style="margin:0 0 6px">
+        <div class="ci"><div class="cn">Bot VIP Your Tea</div><div class="cs">30 hari</div></div>
+        <div class="csub">${rp(bayar.jumlah)}</div>
+      </div>
+      <div class="totalrow"><span>Total</span><span>${rp(bayar.jumlah)}</span></div>`;
+  }
+  tampilkanKonfirmasi(ringkas, metodeTxt);
+};
+
+ $("btnWAkonf").onclick = () => {
+  if (!pesanWA){ toast("Tidak ada pesan untuk dikirim."); return; }
+  window.open(`https://wa.me/${WA_TOKO}?text=${encodeURIComponent(pesanWA)}`, "_blank");
+  toast("Pesan dibuka di WhatsApp ✅");
+};
+
+ $("btnSelesai").onclick = () => showView("menu");
+
+/* =====================================================
+   TABS
+   ===================================================== */
+function showView(v){
+  const map = { menu:"menuView", cart:"cartView", vip:"vipView", bayar:"bayarView", konf:"konfView" };
+  Object.entries(map).forEach(([k, id]) => $(id).classList.toggle("active", k === v));
+  $("tabMenu").setAttribute("aria-selected", String(v==="menu"));
+  $("tabCart").setAttribute("aria-selected", String(v==="cart"));
+  $("tabVip").setAttribute("aria-selected", String(v==="vip"));
+  if (v === "cart") renderCart();
+}
+ $("tabMenu").onclick = () => showView("menu");
+ $("tabCart").onclick = () => showView("cart");
+ $("tabVip").onclick  = () => showView("vip");
+
+/* Mulai */
+tampil();
+</script>
+</body>
+  </html>
